@@ -148,8 +148,8 @@ test without flashing anything.
 Use `vcan0` only for a Linux-only simulation; a virtual interface cannot reach
 the physical bus observed by `claim_watcher`.
 
-`fast_packet` carries `IDENTITY_3` too. Do not run both on one bus.
-`IDENTITY_4` is free if you want a fourth NAME.
+`fast_packet` and `dual_run_3` carry `IDENTITY_3` too. Do not run either with
+Linux identity 3 on one bus. Use `cargo run -- can0 4` instead.
 
 ## Capture tools
 
