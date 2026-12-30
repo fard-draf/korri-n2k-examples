@@ -28,6 +28,10 @@ name = "stress_all"
 path = "./src/bin/stress_all.rs"
 
 [[bin]]
+name = "multi_address"
+path = "./src/bin/multi_address.rs"
+
+[[bin]]
 name = "sniffer"
 path = "./src/bin/sniffer.rs"
 
@@ -63,7 +67,7 @@ defmt = "1.0"
 defmt-rtt = "1.0"
 esp-backtrace = { version = "0.17.0", features = ["defmt", "esp32s3", "panic-handler", "exception-handler"] }
 
-korri-n2k = { version = "0.7.1", features = [
+korri-n2k = { path = "../../../korri-n2k", features = [
   "embassy",
   "defmt",
 ] }

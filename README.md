@@ -78,6 +78,14 @@ The lowest NAME wins, and only `unique_number` varies, so the order is simple.
 The strategy decides what the loser does. `Arbitrary` walks the bus for another
 address. `Fixed` has nowhere to go: it goes Cannot Claim and falls silent.
 
+A duplicate ISO NAME seen during a claim is different: `NameConflict` leaves
+that Controller Application without an address, so it cannot send application
+traffic. There is no automatic retry as in `CannotClaim`. Assign distinct ISO
+NAMEs before restarting. If a duplicate is seen while the address is held, the
+state stays `Claimed` and the address remains usable. Applications can observe
+this through the separate `ClaimEvent::NameConflict` notification from
+`drive_with_claim_events`; the demo's status log does not report that event.
+
 The Arbitrary Address Capable bit of the NAME is derived from the strategy.
 The library refuses a NAME and a strategy that disagree, so it is not a free field.
 `IsoIdentity::is_arbitrary_address_capable` is the single place that decides it.
@@ -94,6 +102,7 @@ The same set is available on the three boards.
 | `fast_packet` | 3 | One Fast Packet PGN only. |
 | `stress_all` | 5 | Every PGN of `shared-core` at once. |
 | `total` | 1 | Four PGNs, the everyday example. |
+| `multi_address` | 3 + 4 | Two Controller Applications on one bus, arbitrated locally (80 and 81). |
 
 Flash `dual_run_1` and `dual_run_2` on two boards to watch a real address conflict.
 Both are `Fixed`, so neither can move. Node A keeps 80. Node B goes Cannot Claim
@@ -150,6 +159,15 @@ the physical bus observed by `claim_watcher`.
 
 `fast_packet` and `dual_run_3` carry `IDENTITY_3` too. Do not run either with
 Linux identity 3 on one bus. Use `cargo run -- can0 4` instead.
+
+The Linux folder also holds two more binaries:
+
+| Binary | Purpose |
+|---|---|
+| `multi_address` | Two Controller Applications on one socket: `cargo run --bin multi_address -- can0 3 4`. |
+| `claim_watcher` | The ESP32-S3 watcher on stdout. It never transmits: `cargo run --bin claim_watcher -- can0`. |
+
+`src/lib.rs` holds the SocketCAN driver all three share.
 
 ## Capture tools
 

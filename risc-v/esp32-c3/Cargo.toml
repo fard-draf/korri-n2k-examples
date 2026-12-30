@@ -27,6 +27,10 @@ path = "./src/bin/dual_run_2.rs"
 name = "stress_all"
 path = "./src/bin/stress_all.rs"
 
+[[bin]]
+name = "multi_address"
+path = "./src/bin/multi_address.rs"
+
 [dependencies]
 esp-bootloader-esp-idf = { version = "0.2.0", features = ["esp32c3"] }
 esp-hal                = { version = "=1.0.0-rc.0", features = ["defmt", "esp32c3", "unstable"] }
@@ -50,7 +54,7 @@ defmt = "1.0"
 defmt-rtt = "1.0"
 esp-backtrace = { version = "0.17.0", features = ["defmt", "esp32c3", "panic-handler", "exception-handler"] }
 
-korri-n2k = { version = "0.7.0", features = [
+korri-n2k = { path = "../../../korri-n2k", features = [
   "embassy",
   "defmt",
 ] }

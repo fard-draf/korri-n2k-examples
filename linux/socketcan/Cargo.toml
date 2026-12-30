@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-korri-n2k = { version = "0.7.0", features = [
+korri-n2k = { path = "../../../korri-n2k", features = [
   "tokio",
 ] }
 shared-core = { path = "../../shared-core", default-features = false, features = [

@@ -8,117 +8,16 @@
 //! ```
 
 use std::sync::Arc;
-use std::time::Duration;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result};
 use korri_n2k::protocol::management::address_manager::AddressManager;
 use korri_n2k::protocol::management::address_supervisor::AddressService;
-use korri_n2k::protocol::management::iso_name::IsoName;
-use korri_n2k::protocol::transport::can_frame::CanFrame;
-use korri_n2k::protocol::transport::can_id::CanId;
 use korri_n2k::protocol::transport::fast_packet::FAST_PACKET_PGNS_ALL;
 use korri_n2k::protocol::transport::fast_packet::assembler::{FastPacketAssembler, ProcessResult};
-use korri_n2k::protocol::transport::traits::can_bus::CanBus;
 use korri_n2k::protocol::transport::traits::korri_timer::{Clock, TokioTimer};
-use shared_core::instances::{
-    IDENTITY_1, IDENTITY_2, IDENTITY_3, IDENTITY_4, IDENTITY_5, IsoIdentity,
-};
 use shared_core::publisher::publish;
 use shared_core::samples::{Depth, Position, Speed};
-use socketcan::tokio::CanSocket;
-use socketcan::{CanDataFrame, EmbeddedFrame, ExtendedId, Id};
-
-/// SocketCAN driver.
-///
-/// Two rules the `CanBus` contract asks for, and how they are met here.
-///
-/// `recv` is cancelled often, so it must be safe to drop. It is: the frame
-/// stays in the kernel socket buffer until the read actually succeeds.
-///
-/// Any `Err` stops the runner for good, so transient conditions are absorbed
-/// rather than returned. A full transmit queue is retried, not reported.
-struct SocketCanBus {
-    socket: CanSocket,
-}
-
-impl SocketCanBus {
-    fn open(interface: &str) -> Result<Self> {
-        let socket =
-            CanSocket::open(interface).with_context(|| format!("cannot open {interface}"))?;
-        Ok(Self { socket })
-    }
-}
-
-impl CanBus for SocketCanBus {
-    type Error = std::io::Error;
-
-    async fn send(&mut self, frame: &CanFrame) -> Result<(), Self::Error> {
-        let id = ExtendedId::new(frame.id.0).ok_or_else(|| {
-            std::io::Error::new(std::io::ErrorKind::InvalidInput, "not a 29-bit identifier")
-        })?;
-        let data = CanDataFrame::new(id, &frame.data[..frame.len]).ok_or_else(|| {
-            std::io::Error::new(std::io::ErrorKind::InvalidInput, "payload over 8 bytes")
-        })?;
-
-        loop {
-            match self.socket.write_frame(data.into()).await {
-                Ok(()) => return Ok(()),
-                // The transmit queue is full: back off instead of killing the
-                // runner. Only a broken socket is worth reporting.
-                Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {
-                    tokio::time::sleep(Duration::from_millis(1)).await;
-                }
-                Err(err) => return Err(err),
-            }
-        }
-    }
-
-    async fn recv(&mut self) -> Result<CanFrame, Self::Error> {
-        loop {
-            let frame = self.socket.read_frame().await?;
-
-            // Standard identifiers and error frames are not NMEA 2000.
-            let Id::Extended(id) = frame.id() else {
-                continue;
-            };
-
-            let payload = frame.data();
-            let mut data = [0u8; 8];
-            data[..payload.len()].copy_from_slice(payload);
-
-            return Ok(CanFrame {
-                id: CanId(id.as_raw()),
-                data,
-                len: payload.len(),
-            });
-        }
-    }
-}
-
-/// Build the NAME from the shared identity, exactly as `app.rs` does on a board.
-fn iso_name(identity: &IsoIdentity) -> IsoName {
-    IsoName::builder()
-        .unique_number(identity.unique_number)
-        .manufacturer_code(identity.manufacturer_code)
-        .device_function(identity.device_function)
-        .device_class(identity.device_class)
-        .device_instance(identity.device_instance)
-        .system_instance(identity.system_instance)
-        .industry_group(identity.industry_group)
-        .arbitrary_address_capable(identity.is_arbitrary_address_capable())
-        .build()
-}
-
-fn identity(number: &str) -> Result<&'static IsoIdentity> {
-    match number {
-        "1" => Ok(&IDENTITY_1),
-        "2" => Ok(&IDENTITY_2),
-        "3" => Ok(&IDENTITY_3),
-        "4" => Ok(&IDENTITY_4),
-        "5" => Ok(&IDENTITY_5),
-        _ => bail!("identity must be 1, 2, 3, 4, or 5; received {number}"),
-    }
-}
+use socketcan_node::{SocketCanBus, identity, iso_name};
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -183,7 +82,7 @@ async fn main() -> Result<()> {
             continue;
         }
 
-        let now_ms = clock.now_ms() as u32;
+        let now_ms = clock.now_ms();
         if let ProcessResult::MessageComplete(message) =
             assembler.process_frame(now_ms, pgn, source, &frame.data)
         {

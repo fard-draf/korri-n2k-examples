@@ -25,6 +25,11 @@ run bin=default_bin profile=profile:
     DEFMT_LOG="${DEFMT_LOG:-{{defmt_level}}}" \
     cargo run --{{profile}} --bin {{bin}}
 
+# Run multi_address with two chosen identities (1..5, fixed, list)
+run-multi id_a="3" id_b="4" profile=profile:
+    MULTI_ID_A="{{id_a}}" MULTI_ID_B="{{id_b}}" DEFMT_LOG="${DEFMT_LOG:-{{defmt_level}}}" \
+    cargo run --{{profile}} --bin multi_address
+
 # Examples:
 #   just run                # -> total
 #   just run dual_run_1

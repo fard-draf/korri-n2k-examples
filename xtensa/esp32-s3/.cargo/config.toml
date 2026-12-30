@@ -11,7 +11,7 @@ rustflags = [
 runner = "probe-rs run --chip esp32s3"
 
 [env]
-# DEFMT_LOG="info"
+DEFMT_LOG = "info"
 
 
 [unstable]
