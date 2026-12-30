@@ -55,7 +55,7 @@ async fn main(_spawner: embassy_executor::Spawner) {
         // Branch on `handles`, never on the decode result: the first fragment of
         // a Fast Packet decodes fine and returns wrong values.
         if assembler.handles(pgn) {
-            let now_ms = Instant::now().as_millis() as u32;
+            let now_ms = Instant::now().as_millis();
             match assembler.process_frame(now_ms, pgn, source, &frame.data) {
                 ProcessResult::MessageComplete(msg) => defmt::info!(
                     "PGN {=u32} from {=u8}: {=usize} bytes {=[u8]:02x}",

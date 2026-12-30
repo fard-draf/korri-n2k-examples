@@ -1049,8 +1049,6 @@ dependencies = [
 [[package]]
 name = "korri-n2k"
 version = "0.7.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bfac4e8528d5ee34c4fec8a46af904f480c58c36686f5cedc2dc7b88a6d1c39e"
 dependencies = [
  "defmt 0.3.100",
  "embassy-sync 0.6.2",

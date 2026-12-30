@@ -1,4 +1,4 @@
-//! ISO identities to flash on different boards.
+//! ISO identities to flash on different boards
 //!
 //! `IDENTITY_1` to `IDENTITY_5` all ask for the same address, so any two of them
 //! collide and settle it by arbitration.
@@ -82,8 +82,10 @@ pub const IDENTITY_3: IsoIdentity = identity(0x1ABCD3, ARBITRARY);
 
 pub const IDENTITY_4: IsoIdentity = identity(0x1ABCD4, ARBITRARY);
 
-/// Lowest priority. Gives the address up to any of the others.
 pub const IDENTITY_5: IsoIdentity = identity(0x1ABCD5, ARBITRARY);
+
+/// Lowest priority. Gives the address up to any of the others.
+pub const IDENTITY_6: IsoIdentity = identity(0x1ABCD6, ARBITRARY);
 
 /// Single Address Capable: one address, no fallback.
 /// It goes to Cannot Claim as soon as a stronger NAME takes 80.
@@ -103,3 +105,38 @@ pub const IDENTITY_LIST: IsoIdentity = identity(
         addresses: &SELF_CONFIGURABLE_ADDRESSES,
     },
 );
+
+/// Select an identity by its short name (`"1"`..`"5"`, `"fixed"`, `"list"`).
+pub const fn by_name(name: &str) -> Option<&'static IsoIdentity> {
+    match name.as_bytes() {
+        b"1" | b"IDENTITY_1" => Some(&IDENTITY_1),
+        b"2" | b"IDENTITY_2" => Some(&IDENTITY_2),
+        b"3" | b"IDENTITY_3" => Some(&IDENTITY_3),
+        b"4" | b"IDENTITY_4" => Some(&IDENTITY_4),
+        b"5" | b"IDENTITY_5" => Some(&IDENTITY_5),
+        b"6" | b"IDENTITY_6" => Some(&IDENTITY_6),
+        b"fixed" | b"FIXED" | b"IDENTITY_FIXED" => Some(&IDENTITY_FIXED),
+        b"list" | b"LIST" | b"IDENTITY_LIST" => Some(&IDENTITY_LIST),
+        _ => None,
+    }
+}
+
+/// The two identities `multi_address` runs (`MULTI_ID_A` and `MULTI_ID_B` at build time,
+/// defaulting to `IDENTITY_3` and `IDENTITY_4`).
+pub const fn multi_identities() -> [&'static IsoIdentity; 2] {
+    let a = match option_env!("MULTI_ID_A") {
+        Some(val) => match by_name(val) {
+            Some(id) => id,
+            None => panic!("MULTI_ID_A must be 1, 2, 3, 4, 5, 6, fixed, or list"),
+        },
+        None => &IDENTITY_3,
+    };
+    let b = match option_env!("MULTI_ID_B") {
+        Some(val) => match by_name(val) {
+            Some(id) => id,
+            None => panic!("MULTI_ID_B must be 1, 2, 3, 4, 5, 6, fixed, or list"),
+        },
+        None => &IDENTITY_4,
+    };
+    [a, b]
+}

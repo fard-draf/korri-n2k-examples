@@ -956,8 +956,7 @@ dependencies = [
 
 [[package]]
 name = "korri-n2k"
-version = "0.7.0"
-source = "git+https://github.com/fard-draf/korri-n2k?branch=feat%2Fsans-io-core#0dd56e51c62bc3ccaa3964d8c5606647d3f71384"
+version = "0.7.1"
 dependencies = [
  "defmt 0.3.100",
  "embassy-sync 0.6.2",

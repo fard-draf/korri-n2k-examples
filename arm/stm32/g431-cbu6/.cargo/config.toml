@@ -8,3 +8,6 @@ rustflags = [
     "-C", "link-arg=-Tlink.x",
     "-C", "link-arg=--nmagic",
 ]
+
+[env]
+DEFMT_LOG = "info"

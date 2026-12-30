@@ -25,7 +25,7 @@ defmt-rtt = "1.1"
 panic-probe = { version = "1.0.0", features = ["print-defmt"] }
 
 # n2k
-korri-n2k = { version = "0.7.1", features = [
+korri-n2k = { path = "../../../../korri-n2k", features = [
   "embassy",
   "defmt",
 ] }
@@ -55,6 +55,10 @@ path = "./src/bin/dual_run_2.rs"
 [[bin]]
 name = "stress_all"
 path = "./src/bin/stress_all.rs"
+
+[[bin]]
+name = "multi_address"
+path = "./src/bin/multi_address.rs"
 
 
 [profile.release]
