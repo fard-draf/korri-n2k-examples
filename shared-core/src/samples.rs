@@ -286,7 +286,6 @@ impl Sample for AcInput {
     fn next(&mut self) -> Self::Data {
         let mut ac_input = Pgn127503::new();
         ac_input.instance = 210;
-        ac_input.number_of_lines = 185;
         ac_input
     }
 }
