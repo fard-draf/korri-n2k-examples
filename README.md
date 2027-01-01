@@ -135,8 +135,14 @@ just run dual_run_1  # flash it, then show the RTT logs
 just fmt             # cargo fmt and clippy
 ```
 
-Only the two ESP folders carry a `rust-toolchain.toml`.
-The ESP32-S3 needs the `esp` toolchain from `espup`. Everything else is stable.
+With Nix on x86_64 Linux, `nix develop` at the repository root provides the
+tools: `rustup`, `espup`, `flip-link`, `cargo-binutils`, `probe-rs`, `espflash`,
+`just`, `zsh`, Python and `can-utils`. Probe access still needs udev rules on
+the host.
+
+`rustup` installs stable and its targets from the `rust-toolchain.toml` files on
+first use. The ESP32-S3 needs the `esp` toolchain: run `espup install` once, then
+enter the shell again.
 
 ## Linux node
 
